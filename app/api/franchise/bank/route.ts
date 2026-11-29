@@ -73,3 +73,4 @@ export async function PUT(req: Request) {
     return NextResponse.json({ success: false, error: 'Failed to save bank details' }, { status: 500 });
   }
 }
+

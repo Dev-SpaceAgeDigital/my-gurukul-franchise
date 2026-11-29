@@ -156,3 +156,4 @@ export function downloadMou2Pdf(institution: any, schools: any[]) {
 
   doc.save(`${institution.name.replace(/\s+/g, '_')}_MOU2_Copies.pdf`);
 }
+

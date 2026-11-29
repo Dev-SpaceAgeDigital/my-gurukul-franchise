@@ -173,15 +173,15 @@ export default function FranchiseMouWizardPage() {
   return (
     <div className="min-h-screen bg-[#f4f7fc] flex flex-col">
       {/* Top Deep Navy Header */}
-      <header className="bg-[#081530] text-white px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="text-slate-300 hover:text-white">
+      <header className="bg-[#081530] text-white px-4 sm:px-8 py-3 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-md">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link href="/dashboard" className="text-slate-300 hover:text-white p-1">
             <ArrowLeft size={18} />
           </Link>
-          <img src="/my-gurukul.png" alt="My Gurukul" className="h-9 w-auto object-contain brightness-110" />
+          <img src="/my-gurukul.png" alt="My Gurukul" className="h-8 sm:h-9 w-auto object-contain brightness-110" />
         </div>
-        <div className="text-xs font-semibold text-slate-300">
-          Digital MOU · Franchise Partner · Step {step} of 4
+        <div className="text-[11px] sm:text-xs font-semibold text-slate-300 text-right leading-tight">
+          <span className="hidden sm:inline">Digital MOU · Franchise Partner · </span>Step {step} of 4
         </div>
       </header>
 
@@ -202,8 +202,8 @@ export default function FranchiseMouWizardPage() {
       </div>
 
       {/* Document Card */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-6 pb-20">
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 p-6 sm:p-10 space-y-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-20">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 p-4 sm:p-10 space-y-5 sm:space-y-6 overflow-hidden">
           {/* Document Letterhead */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
             <div className="text-sm font-black tracking-tight">
@@ -527,39 +527,39 @@ export default function FranchiseMouWizardPage() {
                 <p className="italic text-slate-500">Filled in automatically when you sign inside franchise.my-gurukul.org.</p>
 
                 <div className="border border-slate-200 rounded-2xl overflow-hidden text-xs">
-                  <div className="grid grid-cols-3 bg-slate-100 px-4 py-2.5 font-extrabold text-[#081530] text-[10px] uppercase tracking-wider">
+                  <div className="hidden sm:grid sm:grid-cols-3 bg-slate-100 px-4 py-2.5 font-extrabold text-[#081530] text-[10px] uppercase tracking-wider">
                     <div>Agreement Detail</div>
                     <div>First Party (Company)</div>
                     <div>Second Party (Franchise Partner)</div>
                   </div>
                   <div className="divide-y divide-slate-100">
-                    <div className="grid grid-cols-3 px-4 py-2.5">
-                      <div className="font-bold">Legal Entity</div>
-                      <div>SpaceAge Digital LLP</div>
-                      <div className="font-semibold">{partner?.name}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 px-4 py-3">
+                      <div className="font-bold text-[#081530]">Legal Entity</div>
+                      <div className="text-slate-600"><span className="sm:hidden font-semibold text-slate-400">Company: </span>SpaceAge Digital LLP</div>
+                      <div className="font-semibold text-[#081530]"><span className="sm:hidden font-semibold text-slate-400">Partner: </span>{partner?.name}</div>
                     </div>
-                    <div className="grid grid-cols-3 px-4 py-2.5">
-                      <div className="font-bold">Authorized Signatory</div>
-                      <div>Designated Partner / Director</div>
-                      <div className="font-semibold">{partner?.mou1SignerName || signerName || '—'}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 px-4 py-3">
+                      <div className="font-bold text-[#081530]">Authorized Signatory</div>
+                      <div className="text-slate-600"><span className="sm:hidden font-semibold text-slate-400">Company: </span>Designated Partner / Director</div>
+                      <div className="font-semibold text-[#081530]"><span className="sm:hidden font-semibold text-slate-400">Partner: </span>{partner?.mou1SignerName || signerName || '—'}</div>
                     </div>
-                    <div className="grid grid-cols-3 px-4 py-2.5">
-                      <div className="font-bold">Commercial Terms</div>
-                      <div>Standard Setup Remittance Model</div>
-                      <div className="font-semibold">Approved &amp; Agreed</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 px-4 py-3">
+                      <div className="font-bold text-[#081530]">Commercial Terms</div>
+                      <div className="text-slate-600">Standard Setup Remittance Model</div>
+                      <div className="font-semibold text-emerald-700">Approved &amp; Agreed</div>
                     </div>
-                    <div className="grid grid-cols-3 px-4 py-2.5">
-                      <div className="font-bold">PAN / Identity</div>
-                      <div>Corporate LLP PAN</div>
-                      <div className="font-semibold">{partner?.panNumber || 'Verified'}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 px-4 py-3">
+                      <div className="font-bold text-[#081530]">PAN / Identity</div>
+                      <div className="text-slate-600">Corporate LLP PAN</div>
+                      <div className="font-semibold font-mono">{partner?.panNumber || 'Verified'}</div>
                     </div>
-                    <div className="grid grid-cols-3 px-4 py-2.5">
-                      <div className="font-bold">Date &amp; Time (IST)</div>
-                      <div>{partner?.mou1SignedAt ? new Date(partner.mou1SignedAt).toLocaleString('en-IN') : '[Auto Timestamp]'}</div>
-                      <div>{partner?.mou1SignedAt ? new Date(partner.mou1SignedAt).toLocaleString('en-IN') : '[Auto Timestamp]'}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 px-4 py-3">
+                      <div className="font-bold text-[#081530]">Date &amp; Time (IST)</div>
+                      <div className="text-slate-600 break-words">{partner?.mou1SignedAt ? new Date(partner.mou1SignedAt).toLocaleString('en-IN') : '[Auto Timestamp]'}</div>
+                      <div className="text-slate-600 break-words">{partner?.mou1SignedAt ? new Date(partner.mou1SignedAt).toLocaleString('en-IN') : '[Auto Timestamp]'}</div>
                     </div>
-                    <div className="grid grid-cols-3 px-4 py-3 items-center">
-                      <div className="font-bold">Digital Signature</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 px-4 py-3 items-start sm:items-center">
+                      <div className="font-bold text-[#081530]">Digital Signature</div>
                       <div className="italic text-slate-500">[Cryptographically Sealed]</div>
                       <div>
                         {isAlreadySigned ? (
@@ -681,7 +681,7 @@ export default function FranchiseMouWizardPage() {
                         <ShieldCheck size={16} className="text-blue-600" />
                         <span>Enter 6-Digit OTP sent to {partner?.phone}</span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         <input
                           type="text"
                           required
@@ -689,12 +689,12 @@ export default function FranchiseMouWizardPage() {
                           value={otpCode}
                           onChange={(e) => setOtpCode(e.target.value)}
                           placeholder="Enter 6-digit OTP (e.g. 123456)"
-                          className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono font-bold tracking-widest outline-none focus:border-blue-500"
+                          className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest outline-none focus:border-blue-500"
                         />
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                          className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                         >
                           {submitting && <Loader2 size={14} className="animate-spin" />}
                           <span>Confirm &amp; Execute MOU</span>
@@ -717,11 +717,11 @@ export default function FranchiseMouWizardPage() {
         </div>
 
         {/* Bottom Action Buttons */}
-        <div className="mt-5 flex items-center justify-between gap-4">
+        <div className="mt-5 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => (step > 1 ? setStep(step - 1) : router.push('/dashboard'))}
-            className="px-6 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#081530] hover:bg-slate-50 cursor-pointer"
+            className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#081530] hover:bg-slate-50 cursor-pointer text-center"
           >
             Back
           </button>
@@ -730,7 +730,7 @@ export default function FranchiseMouWizardPage() {
             <button
               type="button"
               onClick={() => setStep(step + 1)}
-              className="px-6 py-2.5 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] text-xs font-extrabold cursor-pointer shadow-sm"
+              className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] text-xs font-extrabold cursor-pointer shadow-sm text-center"
             >
               I have read this page · Continue
             </button>
@@ -738,23 +738,23 @@ export default function FranchiseMouWizardPage() {
             <button
               type="button"
               onClick={handleRequestOtp}
-              className="px-6 py-2.5 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] text-xs font-extrabold cursor-pointer shadow-sm"
+              className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] text-xs font-extrabold cursor-pointer shadow-sm text-center"
             >
               Sign with OTP
             </button>
           ) : isAlreadySigned ? (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => downloadMou1Pdf(partner)}
-                className="px-5 py-2.5 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Download size={14} />
                 <span>Download Signed MOU-1 PDF</span>
               </button>
               <Link
                 href="/dashboard"
-                className="px-6 py-2.5 rounded-xl bg-[#081530] text-white text-xs font-extrabold"
+                className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-[#081530] text-white text-xs font-extrabold text-center"
               >
                 Back to Dashboard
               </Link>

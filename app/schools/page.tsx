@@ -4,13 +4,14 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import FranchiseShell from '@/components/FranchiseShell';
-import { Copy, Check, GraduationCap } from 'lucide-react';
+import { Copy, Check, GraduationCap, Lock } from 'lucide-react';
 
 export default function FranchiseSchoolsPage() {
   const router = useRouter();
   const [partner, setPartner] = useState<any>(null);
   const [schools, setSchools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mouRequired, setMouRequired] = useState(false);
   const [search, setSearch] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -24,7 +25,11 @@ export default function FranchiseSchoolsPage() {
         const me = await meRes.json();
         const sc = await scRes.json();
         if (me.success) setPartner(me.partner);
-        if (sc.success) setSchools(sc.schools || []);
+        if (scRes.status === 403 && sc.mouRequired) {
+          setMouRequired(true);
+        } else if (sc.success) {
+          setSchools(sc.schools || []);
+        }
       })
       .finally(() => setLoading(false));
   }, [router]);
@@ -48,6 +53,23 @@ export default function FranchiseSchoolsPage() {
 
   return (
     <FranchiseShell partner={partner} searchQuery={search} onSearchChange={setSearch}>
+      {mouRequired ? (
+        <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center max-w-lg mx-auto my-8 space-y-4 shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-[#081530] text-white flex items-center justify-center mx-auto">
+            <Lock size={24} />
+          </div>
+          <h2 className="text-xl font-black text-[#081530]">MOU-1 Signature Required</h2>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Please complete the digital signing of MOU-1 first to view connected schools and MOU-2 links.
+          </p>
+          <Link
+            href="/mou"
+            className="inline-block px-6 py-3 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] font-extrabold text-xs"
+          >
+            Review and Sign MOU-1
+          </Link>
+        </div>
+      ) : (
       <div className="space-y-5">
         <div>
           <h1 className="text-2xl font-black text-[#081530] tracking-tight">Connected schools</h1>
@@ -120,6 +142,8 @@ export default function FranchiseSchoolsPage() {
           </div>
         )}
       </div>
+      )}
     </FranchiseShell>
   );
 }
+

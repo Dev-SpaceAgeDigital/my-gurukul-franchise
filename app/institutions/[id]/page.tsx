@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import FranchiseShell from '@/components/FranchiseShell';
-import { Plus, Copy, Check, ArrowLeft, X, Loader2 } from 'lucide-react';
+import { Copy, Check, ArrowLeft, Lock, Download } from 'lucide-react';
+import { downloadMou2Pdf } from '@/lib/generateMouPdf';
 
 export default function InstitutionDetailPage() {
   const params = useParams<{ id: string }>();
@@ -15,59 +16,34 @@ export default function InstitutionDetailPage() {
   const [institution, setInstitution] = useState<any>(null);
   const [schools, setSchools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mouRequired, setMouRequired] = useState(false);
   const [mobileTab, setMobileTab] = useState<'schools' | 'milestones' | 'info'>('schools');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const [isAddSchoolOpen, setIsAddSchoolOpen] = useState(false);
-  const [schoolForm, setSchoolForm] = useState({ schoolName: '', studentStrength: '', udiseNo: '' });
-  const [submitting, setSubmitting] = useState(false);
-
-  const loadData = async () => {
+  useEffect(() => {
     if (!institutionId) return;
     setLoading(true);
-    try {
-      const [meRes, instRes] = await Promise.all([
-        fetch('/api/auth/me'),
-        fetch(`/api/franchise/institutions/${institutionId}`),
-      ]);
-      if (meRes.status === 401 || instRes.status === 401) {
-        router.push('/login');
-        return;
-      }
-      const meData = await meRes.json();
-      const instData = await instRes.json();
-      if (meData.success) setPartner(meData.partner);
-      if (instData.success) {
-        setInstitution(instData.institution);
-        setSchools(instData.schools || []);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-  }, [institutionId]);
-
-  const handleAddSchool = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      const res = await fetch(`/api/franchise/institutions/${institutionId}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(schoolForm),
-      });
-      if (res.ok) {
-        setIsAddSchoolOpen(false);
-        setSchoolForm({ schoolName: '', studentStrength: '', udiseNo: '' });
-        await loadData();
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    Promise.all([
+      fetch('/api/auth/me'),
+      fetch(`/api/franchise/institutions/${institutionId}`),
+    ])
+      .then(async ([meRes, instRes]) => {
+        if (meRes.status === 401 || instRes.status === 401) {
+          router.push('/login');
+          return;
+        }
+        const meData = await meRes.json();
+        const instData = await instRes.json();
+        if (meData.success) setPartner(meData.partner);
+        if (instRes.status === 403 && instData.mouRequired) {
+          setMouRequired(true);
+        } else if (instData.success) {
+          setInstitution(instData.institution);
+          setSchools(instData.schools || []);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, [institutionId, router]);
 
   const copyMou2Link = async (school: any) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://franchise.my-gurukul.org';
@@ -83,7 +59,23 @@ export default function InstitutionDetailPage() {
 
   return (
     <FranchiseShell partner={partner}>
-      {loading ? (
+      {mouRequired ? (
+        <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center max-w-lg mx-auto my-8 space-y-4 shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-[#081530] text-white flex items-center justify-center mx-auto">
+            <Lock size={24} />
+          </div>
+          <h2 className="text-xl font-black text-[#081530]">MOU-1 Signature Required</h2>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Please sign MOU-1 first before viewing institution details and MOU-2 signing links.
+          </p>
+          <Link
+            href="/mou"
+            className="inline-block px-6 py-3 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] font-extrabold text-xs"
+          >
+            Review and Sign MOU-1
+          </Link>
+        </div>
+      ) : loading ? (
         <div className="py-16 text-center text-xs text-slate-400">Loading institution...</div>
       ) : !institution ? (
         <div className="py-16 text-center text-xs text-slate-500">Institution not found.</div>
@@ -101,10 +93,11 @@ export default function InstitutionDetailPage() {
               <span className="text-sm font-black text-[#081530]">Institution</span>
               <button
                 type="button"
-                onClick={() => setIsAddSchoolOpen(true)}
+                onClick={() => downloadMou2Pdf(institution, schools)}
                 className="w-9 h-9 rounded-full bg-[#73a4f7] flex items-center justify-center text-[#081530]"
+                title="Download MOU-2 PDF"
               >
-                <Plus size={16} />
+                <Download size={15} />
               </button>
             </div>
 
@@ -130,7 +123,6 @@ export default function InstitutionDetailPage() {
               </div>
             </div>
 
-            {/* Segment Tabs */}
             <div className="grid grid-cols-3 bg-white rounded-2xl p-1 border border-slate-200/80 text-xs font-bold">
               {(['schools', 'milestones', 'info'] as const).map((t) => (
                 <button
@@ -220,25 +212,16 @@ export default function InstitutionDetailPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIsAddSchoolOpen(true)}
-                  className="px-4 py-2.5 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] font-extrabold text-xs flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus size={14} /> Add school
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-4 py-2.5 rounded-xl bg-[#081530] text-white font-bold text-xs cursor-pointer"
-                >
-                  Download MOU-2 copies
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => downloadMou2Pdf(institution, schools)}
+                className="px-4 py-2.5 rounded-xl bg-[#081530] hover:bg-blue-900 text-white font-bold text-xs inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Download size={14} />
+                <span>Download MOU-2 copies (PDF)</span>
+              </button>
             </div>
 
-            {/* 4 Summary Cards */}
             <div className="grid grid-cols-4 gap-4">
               <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
                 <div className="text-xs font-medium text-slate-500">Trustee</div>
@@ -260,7 +243,6 @@ export default function InstitutionDetailPage() {
               </div>
             </div>
 
-            {/* Connected Schools & Payout Milestones Table */}
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
               <div className="px-6 py-4 border-b border-slate-100">
                 <h2 className="text-sm font-black text-[#081530]">Connected schools and payout milestones</h2>
@@ -281,7 +263,7 @@ export default function InstitutionDetailPage() {
                   {schools.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-10 text-center text-slate-400">
-                        No schools added under this trust yet.
+                        No schools assigned under this trust yet.
                       </td>
                     </tr>
                   ) : (
@@ -337,75 +319,6 @@ export default function InstitutionDetailPage() {
             <p className="text-xs text-slate-500">
               Student names, contacts and records are not visible to franchise partners (MOU-1, Section 7.1).
             </p>
-          </div>
-        </div>
-      )}
-
-      {/* Add School Modal */}
-      {isAddSchoolOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-            <button
-              type="button"
-              onClick={() => setIsAddSchoolOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer"
-            >
-              <X size={15} />
-            </button>
-
-            <form onSubmit={handleAddSchool} className="space-y-4 text-xs">
-              <h2 className="text-lg font-black text-[#081530]">Add School to {institution?.name}</h2>
-              <div>
-                <label className="block font-bold text-[#081530] mb-1">School Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={schoolForm.schoolName}
-                  onChange={(e) => setSchoolForm({ ...schoolForm, schoolName: e.target.value })}
-                  placeholder="e.g. Sunrise High School"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-[#081530] mb-1">Student Strength *</label>
-                <input
-                  type="number"
-                  required
-                  value={schoolForm.studentStrength}
-                  onChange={(e) => setSchoolForm({ ...schoolForm, studentStrength: e.target.value })}
-                  placeholder="510"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-[#081530] mb-1">UDISE Code</label>
-                <input
-                  type="text"
-                  value={schoolForm.udiseNo}
-                  onChange={(e) => setSchoolForm({ ...schoolForm, udiseNo: e.target.value })}
-                  placeholder="Optional"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddSchoolOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-600 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-[#081530] text-white font-bold flex items-center gap-1.5 cursor-pointer"
-                >
-                  {submitting && <Loader2 size={14} className="animate-spin" />}
-                  <span>Add School</span>
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}

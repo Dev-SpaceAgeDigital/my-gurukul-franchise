@@ -9,7 +9,9 @@ import {
   Loader2,
   ShieldCheck,
   Eraser,
+  Download,
 } from 'lucide-react';
+import { downloadMou1Pdf } from '@/lib/generateMouPdf';
 
 export default function FranchiseMouWizardPage() {
   const router = useRouter();
@@ -741,15 +743,26 @@ export default function FranchiseMouWizardPage() {
               Sign with OTP
             </button>
           ) : isAlreadySigned ? (
-            <Link
-              href="/dashboard"
-              className="px-6 py-2.5 rounded-xl bg-[#081530] text-white text-xs font-extrabold"
-            >
-              Back to Dashboard
-            </Link>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => downloadMou1Pdf(partner)}
+                className="px-5 py-2.5 rounded-xl bg-[#73a4f7] hover:bg-[#5b8def] text-[#081530] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download size={14} />
+                <span>Download Signed MOU-1 PDF</span>
+              </button>
+              <Link
+                href="/dashboard"
+                className="px-6 py-2.5 rounded-xl bg-[#081530] text-white text-xs font-extrabold"
+              >
+                Back to Dashboard
+              </Link>
+            </div>
           ) : null}
         </div>
       </main>
     </div>
   );
 }
+

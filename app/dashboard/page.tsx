@@ -116,7 +116,7 @@ export default function FranchiseDashboardPage() {
             {/* 4 Quick Icon Tiles */}
             <div className="grid grid-cols-4 gap-2.5 text-center">
               {[
-                { label: 'Add', href: '/institutions?new=1', icon: Plus },
+                { label: 'Trusts', href: '/institutions', icon: Building2 },
                 { label: 'MOU', href: '/mou', icon: FileText },
                 { label: 'Payouts', href: '/payouts', icon: Wallet },
                 { label: 'Schools', href: '/schools', icon: GraduationCap },
@@ -169,7 +169,7 @@ export default function FranchiseDashboardPage() {
               <div className="space-y-2.5">
                 {recentInstitutions.length === 0 ? (
                   <div className="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border border-slate-200/80">
-                    No institutions added yet. Tap &quot;Add&quot; to onboard your first trust.
+                    No institutions assigned yet. MasterAdmin will onboard trusts under your network.
                   </div>
                 ) : (
                   recentInstitutions.map((inst: any) => (
@@ -381,3 +381,4 @@ export default function FranchiseDashboardPage() {
     </FranchiseShell>
   );
 }
+

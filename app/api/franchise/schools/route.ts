@@ -13,6 +13,12 @@ export async function GET() {
     }
 
     await ensureFranchiseSchema();
+
+    const mouCheck = await pool.query(`SELECT "mou1Status" FROM "FranchisePartner" WHERE id = $1`, [session.franchiseId]);
+    if (mouCheck.rows[0]?.mou1Status !== 'SIGNED') {
+      return NextResponse.json({ success: false, mouRequired: true, error: 'Please sign MOU-1 first.' }, { status: 403 });
+    }
+
     const res = await pool.query(
       `SELECT s.*, i.name AS "institutionName", i.city AS "institutionCity", i."trusteeName"
        FROM "FranchiseSchool" s

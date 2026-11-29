@@ -41,3 +41,4 @@ export async function GET() {
     return NextResponse.json({ success: false, error: 'Failed to fetch payouts' }, { status: 500 });
   }
 }
+

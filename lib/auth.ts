@@ -60,3 +60,4 @@ export async function getFranchiseSession(): Promise<FranchiseSession | null> {
   if (!token) return null;
   return await verifyFranchiseToken(token);
 }
+

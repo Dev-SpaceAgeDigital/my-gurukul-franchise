@@ -111,3 +111,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: 'Failed to save digital signature.' }, { status: 500 });
   }
 }
+

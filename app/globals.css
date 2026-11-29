@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+:root {
+  --navy-deep: #081530;
+  --navy-card: #0c1f42;
+  --blue-accent: #5b8def;
+  --bg-canvas: #f4f7fc;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: #0b1a36;
+}
